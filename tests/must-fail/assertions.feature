@@ -109,13 +109,13 @@ Feature: Assertions that must fail
   Scenario: A message that is not there
     Fails with: Expected the success message "Order placed". The app shows
     Given I am on "/new-order"
-    When I submit the form with the "Place order" button
+    When I send the form with its "Place order" button
     Then the app should show the success message "Order placed"
 
   Scenario: A message that is there
     Fails with: Expected no error message, but the app shows "Customer is required.".
     Given I am on "/new-order"
-    When I submit the form with the "Place order" button
+    When I send the form with its "Place order" button
     Then the app should show no error message
 
   Scenario: An error box
@@ -144,7 +144,7 @@ Feature: Assertions that must fail
     Fails with: Expected the app to have run 0 time(s) since the count was noted, but it ran 1 time(s).
     Given I am on "/new-order"
     And I note how many times the app has run
-    When I submit the form with the "Place order" button
+    When I send the form with its "Place order" button
     Then the app should not have run since then
 
   Scenario: A page the app does not have

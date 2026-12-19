@@ -331,16 +331,16 @@ Then(/^the "([^"]*)" section should (?:be (expanded|collapsed)|show "([^"]*)")$/
 // ---------------------------------------------------------------------------
 
 /**
- * Submit a form with its submit button (the app runs once, with every value of
+ * Send a form with its submit button (the app runs once, with every value of
  * the form).
  *
- * Example #1: When I submit the form with the "Place order" button
- * Example #2: And we submit the form with the "Place order" button
- * Example #3: And I submit the form with the "Save" button
- * Example #4: When I submit the form with the "Save" button
- * Example #5: When we submit the form with the "Save" button
+ * Example #1: When I send the form with its "Place order" button
+ * Example #2: And we send the form with its "Place order" button
+ * Example #3: And I send the form with its "Save" button
+ * Example #4: When I send the form with its "Save" button
+ * Example #5: When we send the form with its "Save" button
  */
-When(/^(?:I |we )?submit the form with the "([^"]*)" button$/, async function (label) {
+When(/^(?:I |we )?send the form with its "([^"]*)" button$/, async function (label) {
   await settle(this);
   const forms = this.page.locator('[data-testid="stForm"]');
   const button = await one(this, forms.getByRole('button', { name: exactly(label) }), async () => ({

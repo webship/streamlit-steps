@@ -151,7 +151,7 @@ Feature: The order form
     And the app has finished running
     When I enter "Acme" in the "Customer" text box
     And I pick "Notebook" in the "Product" drop-down
-    And I submit the form with the "Place order" button
+    And I send the form with its "Place order" button
     Then the app should show the success message "Order placed: 1 x Notebook for Acme."
 ```
 
@@ -233,7 +233,7 @@ reads or changes the page.
 | `Then the app should list the pages "Overview, Widgets, New order, Visit counter, Reports"` | In order |
 | `When I show the "Data" tab of the app` / `Then the "Data" tab of the app should be selected` / `… should show "Sales"` | |
 | `When I expand the "About this data" section` / `collapse` / `Then the "About this data" section should be expanded` (`collapsed`) / `… should show "…"` | |
-| `When I submit the form with the "Place order" button` | The form's submit button, then the run it starts |
+| `When I send the form with its "Place order" button` | The form's submit button, then the run it starts |
 | `Given I note how many times the app has run` / `Then the app should not have run since then` / `… should have run 1 time since then` | Runs counted between two points |
 
 ### Data
