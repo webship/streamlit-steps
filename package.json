@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/streamlit-steps",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Cucumber step definitions for data apps built with Streamlit, a pack for webship-js (Playwright and Cucumber): waiting for the app to finish its run, widgets found by their labels (text boxes, numbers, sliders, drop-downs, multi-selects, boxes, toggles, choices, dates, file uploaders), the sidebar, the pages of a multipage app, tabs, expandable sections, forms, data grids and tables, metrics, charts and the messages the app writes.",
   "main": "tests/step-definitions/app-helpers.js",
   "files": [
@@ -63,11 +63,11 @@
     "node": ">= 24.0"
   },
   "peerDependencies": {
-    "webship-js": "^2.0.21"
+    "webship-js": "^2.0.22"
   },
   "devDependencies": {
     "tsx": "^4.23.0",
-    "webship-js": "^2.0.21"
+    "webship-js": "^2.0.22"
   },
   "overrides": {
     "@cucumber/cucumber": "^12"

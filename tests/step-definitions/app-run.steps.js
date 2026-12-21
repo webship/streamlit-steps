@@ -7,6 +7,7 @@
 const { Before, When, Then } = require('@cucumber/cucumber');
 const { friendly } = require('webship-js/tests/step-definitions/webship');
 const {
+  lookup,
   clean,
   listed,
   holds,
@@ -24,7 +25,7 @@ const {
 // scenario is seen too. Runs after webship-js's own Before hook, which opens
 // the context.
 Before(async function () {
-  if (this.context) await this.context.addInitScript(watcher).catch(() => {});
+  if (this.context) await this.context.addInitScript(watcher);
 });
 
 /**
@@ -58,7 +59,7 @@ Then(/^the app should (?:still )?be running$/, async function () {
   await eventually(this, () => runState(this), (s) => s.found && s.script === 'running', (s) => ({
     message: `Expected the app to be running, but it is not: ${described(s)}.`,
     hint: 'The step must come straight after the action that starts a long task: a short run is over before the step looks.',
-  }), 5000);
+  }), lookup(this));
 });
 
 /**
@@ -74,7 +75,7 @@ Then(/^the busy message "([^"]*)" should be shown$/, async function (text) {
   await eventually(this, () => runState(this), (s) => s.spinner.some((t) => holds(t, text)), (s) => ({
     message: `Expected the busy message "${text}", but the app shows ${s && s.spinner.length ? `the busy message ${listed(s.spinner)}` : 'no busy message'}.`,
     hint: 'A busy message shows only while its task runs: the step must come straight after the action that starts it.',
-  }), 5000);
+  }), lookup(this));
 });
 
 /**
@@ -97,7 +98,7 @@ When(/^(?:I |we )?run the app again$/, async function () {
   await eventually(this, () => runState(this), (s) => s.runs > before, () => ({
     message: 'The app did not run again after the "r" key.',
     hint: 'The app runs again with the "r" key when the focus is on no field; an app whose settings turn the key off cannot be run again this way.',
-  }), 5000);
+  }), lookup(this));
   await settle(this);
 });
 

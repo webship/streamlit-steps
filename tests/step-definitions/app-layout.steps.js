@@ -7,6 +7,8 @@
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { friendly } = require('webship-js/tests/step-definitions/webship');
 const {
+  budget,
+  lookup,
   clean,
   listed,
   same,
@@ -65,7 +67,7 @@ When(/^(?:I |we )?(open|close) the sidebar$/, async function (way) {
   await eventually(this, () => sidebarOpen(this), (v) => v === (way === 'open'), () => ({
     message: `The sidebar did not ${way}.`,
     hint: 'The sidebar opens with the "Expand sidebar" button of the header and closes with its "Collapse sidebar" button.',
-  }), 5000);
+  }), lookup(this));
 });
 
 /**
@@ -216,7 +218,7 @@ When(/^(?:I |we )?show the "([^"]*)" tab of the app$/, async function (name) {
   await eventually(this, () => tabs(this), (all) => all.some((t) => t.selected && same(t.name, name)), () => ({
     message: `The tab "${name}" was clicked but is not the selected one.`,
     hint: 'A tab says it is selected with aria-selected="true".',
-  }), 5000);
+  }), lookup(this));
 });
 
 /**
@@ -248,7 +250,7 @@ Then(/^the "([^"]*)" tab of the app should be selected$/, async function (name) 
 Then(/^the "([^"]*)" tab of the app should show "([^"]*)"$/, async function (name, text) {
   await settle(this);
   const panel = this.page.getByRole('tabpanel', { name: exactly(name) });
-  const read = async () => clean(await visible(panel).first().innerText({ timeout: 1000 }).catch(() => ''));
+  const read = async () => clean((await visible(panel).allInnerTexts())[0]); // a read inside the wait: it does not wait
   await eventually(this, read, (t) => holds(t, text), async (t) => ({
     message: `Expected the tab "${name}" to show "${text}", but ${t ? `it shows "${t.slice(0, 160)}"` : 'its panel is not shown (is it the selected tab?)'}.`,
     hint: `The selected tab: ${listed((await tabs(this)).filter((x) => x.selected).map((x) => x.name))}.`,
@@ -295,7 +297,7 @@ When(/^(?:I |we )?(expand|collapse) the "([^"]*)" section$/, async function (way
   await eventually(this, () => details.evaluate((d) => d.open), (v) => v === (way === 'expand'), () => ({
     message: `The section "${name}" did not ${way}.`,
     hint: 'A section opens and closes with a click on its title.',
-  }), 5000);
+  }), lookup(this));
 });
 
 /**
@@ -352,7 +354,7 @@ When(/^(?:I |we )?send the form with its "([^"]*)" button$/, async function (lab
   await eventually(this, () => runState(this), (s) => s.runs > before, () => ({
     message: `The form was sent with "${label}", but the app did not run.`,
     hint: 'A form sends its values when its submit button is pressed; a button turned off sends nothing.',
-  }), 10000);
+  }), budget(this));
   await settle(this);
 });
 

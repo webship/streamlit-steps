@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1 (2026-12-21)
+
+- Every wait follows the webship-js steps standard (#3): the checks wait with webship-js's `eventually` instead of a
+  loop with a pause, a read inside a wait no longer waits for an element, no error is swallowed, and every length
+  comes from `waitBudget` (`worldParameters.timeouts.lookup`, `.step` and `.page`) instead of times written in the
+  code. `WEBSHIP_APP_RUN_TIMEOUT` still wins for a run. Every step phrase is unchanged.
+
 ## 2.0.0
 
 - First release: steps that wait for the run of a data app (on its own run state, stale parts and skeletons, with a

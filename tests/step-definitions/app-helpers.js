@@ -29,22 +29,40 @@
 
 const fs = require('fs');
 const path = require('path');
-const { friendly } = require('webship-js/tests/step-definitions/webship');
+const webship = require('webship-js/tests/step-definitions/webship');
+
+const { friendly, waitBudget } = webship;
 
 /** How long an action may take to start a run before the app counts as idle (ms). WEBSHIP_APP_RUN_GRACE changes it. */
 const GRACE = Number(process.env.WEBSHIP_APP_RUN_GRACE || 600);
 
 /**
  * The per-assertion wait budget: `minWaitTime.page` from cucumber.js, at least
- * 10 seconds. Kept below webship-js's 45 second step timeout.
+ * webship-js's `waitBudget(world, 'step')` (`WEBSHIP_WAIT_STEP`, then
+ * `worldParameters.timeouts.step`, 10 seconds by default). Kept below
+ * webship-js's 45 second step timeout.
  */
 function budget(world) {
-  return Math.max((world && world.minWaitTime && world.minWaitTime.page) || 0, 10000);
+  return Math.max((world && world.minWaitTime && world.minWaitTime.page) || 0, waitBudget(world, 'step'));
 }
 
-/** How long a run may take (ms): WEBSHIP_APP_RUN_TIMEOUT, else 30 seconds. Kept below the step timeout. */
-function runBudget() {
-  return Number(process.env.WEBSHIP_APP_RUN_TIMEOUT || 30000);
+/**
+ * How long a look for something that is there at once or not at all may take
+ * (ms): webship-js's `waitBudget(world, 'lookup')` (`WEBSHIP_WAIT_LOOKUP`, then
+ * `worldParameters.timeouts.lookup`, 5 seconds by default).
+ */
+function lookup(world) {
+  return waitBudget(world, 'lookup');
+}
+
+/**
+ * How long a run may take (ms): WEBSHIP_APP_RUN_TIMEOUT, else webship-js's
+ * `waitBudget(world, 'page')` (`WEBSHIP_WAIT_PAGE`, then
+ * `worldParameters.timeouts.page`, 30 seconds by default). Kept below the step
+ * timeout.
+ */
+function runBudget(world) {
+  return Number(process.env.WEBSHIP_APP_RUN_TIMEOUT) || waitBudget(world, 'page');
 }
 
 /** White space collapsed and trimmed. */
@@ -85,23 +103,20 @@ function count(text) {
 }
 
 /**
- * Poll `read` until `check` accepts its value, at most `timeout` ms (the
- * budget by default); then throw the friendly error `explain` builds from the
- * last value.
+ * Read `read` until `check` accepts its value, at most `timeout` ms (the
+ * budget by default), with webship-js's `eventually`; then throw the friendly
+ * error `explain` builds from the last value read, in the step's own words.
+ * (webship-js's `eventually` reads an error of `read` as "not yet", so what it
+ * throws is the wait running out.) A read must not wait for an element: it
+ * runs inside the wait.
  */
 async function eventually(world, read, check, explain, timeout) {
-  const deadline = Date.now() + (timeout || budget(world));
   let value;
-  for (;;) {
-    try {
-      value = await read();
-    } catch (error) {
-      value = undefined;
-      if (Date.now() > deadline) throw error;
-    }
-    if (value !== undefined && check(value)) return value;
-    if (Date.now() > deadline) throw friendly(await explain(value));
-    await world.page.waitForTimeout(100);
+  try {
+    return await webship.eventually(world, async () => { value = await read(); return value; },
+      (v) => v !== undefined && check(v), { timeout: timeout || budget(world) });
+  } catch (error) {
+    throw friendly(await explain(value));
   }
 }
 
@@ -159,7 +174,11 @@ function watcher() {
  * opened later gets it here).
  */
 async function watch(world) {
-  await world.page.evaluate(watcher).catch(() => {});
+  // The page may be leaving for another one as it is asked; the init script of the context puts the watcher into the
+  // next page, so only that error is let go.
+  await world.page.evaluate(watcher).catch((error) => {
+    if (!/context was destroyed|navigat/i.test(String(error && error.message))) throw error;
+  });
 }
 
 /** What the page says about its run: the script state, the connection, stale parts, skeletons, the last action. */
@@ -206,9 +225,9 @@ function described(s) {
 async function settle(world, timeout) {
   await watch(world);
   return eventually(world, () => runState(world), idle, (s) => ({
-    message: `The app did not finish running in ${Math.round((timeout || runBudget()) / 1000)} s: ${described(s)}.`,
+    message: `The app did not finish running in ${Math.round((timeout || runBudget(world)) / 1000)} s: ${described(s)}.`,
     hint: 'A run ends when the app\'s root element (data-testid="stApp") says data-test-script-state="notRunning" and no part is stale. A long task can take longer: WEBSHIP_APP_RUN_TIMEOUT=<milliseconds> gives it more time.',
-  }), timeout || runBudget());
+  }), timeout || runBudget(world));
 }
 
 // ---------------------------------------------------------------------------
@@ -349,6 +368,7 @@ function fixture(world, name) {
 module.exports = {
   GRACE,
   budget,
+  lookup,
   runBudget,
   clean,
   listed,
