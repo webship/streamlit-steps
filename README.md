@@ -135,6 +135,8 @@ worldParameters: {
     beforeScenario: false,
     afterScenario: true,
   },
+  // The ceilings of the waits, in ms (webship-js's waitBudget; WEBSHIP_WAIT_LOOKUP, _STEP and _PAGE win).
+  timeouts: { lookup: 5000, step: 10000, page: 30000 },
   // … webship-js's own parameters (minWaitTime, screenshot …)
 },
 ```
@@ -262,7 +264,8 @@ heading, as a person reading the page would expect.
   app has finished running when it is idle, connected, nothing is stale, no skeleton is left, **and** the last action
   was followed by a run, or none came within a short grace (600 ms; `WEBSHIP_APP_RUN_GRACE` changes it). Actions that
   start no run (typing in a form, clicking a tab) only wait for that grace.
-- A run may take at most 30 seconds (`WEBSHIP_APP_RUN_TIMEOUT` changes it), below webship-js's 45 second step timeout.
+- A run may take at most `worldParameters.timeouts.page` (30 seconds by default; `WEBSHIP_APP_RUN_TIMEOUT` wins), below
+  webship-js's 45 second step timeout. A check waits up to `timeouts.step` (10 seconds), a look up to `timeouts.lookup` (5).
 - The steps of webship-js (`I press "…"`, `I am on "…"`) do not wait for a run: put `the app has finished running`
   after them, or use the pack's own steps (`I press the "…" button of the app`).
 

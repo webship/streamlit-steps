@@ -9,6 +9,7 @@
 const { When, Then } = require('@cucumber/cucumber');
 const { friendly } = require('webship-js/tests/step-definitions/webship');
 const {
+  lookup,
   clean,
   listed,
   same,
@@ -200,8 +201,8 @@ async function pick(world, kind, label, option) {
   await one(world, wanted, async () => ({
     message: `The ${kind} "${label}" offers no option "${option}".`,
     hint: `It offers ${listed(await list.getByRole('option').allTextContents())}.`,
-  }), 5000).catch(async (error) => {
-    await world.page.keyboard.press('Escape').catch(() => {});
+  }), lookup(world)).catch(async (error) => {
+    await world.page.keyboard.press('Escape');
     throw error;
   });
   await act(world, () => wanted.first().click());
@@ -261,9 +262,9 @@ Then(/^the "([^"]*)" (drop-down|multi-select) should offer "([^"]*)"$/, async fu
     await eventually(this, offered, (got) => got.length === wanted.length && got.every((t, i) => same(t, wanted[i])), (got) => ({
       message: `Expected the ${kind} "${label}" to offer ${listed(wanted)}, but it offers ${listed(got)}.`,
       hint: 'The options are compared in their order; a multi-select does not offer what it holds already.',
-    }), 5000);
+    }), lookup(this));
   } finally {
-    await this.page.keyboard.press('Escape').catch(() => {});
+    await this.page.keyboard.press('Escape');
   }
 });
 
@@ -347,7 +348,7 @@ When(/^(?:I |we )?(?:(tick|untick) the "([^"]*)" box|switch (on|off) the "([^"]*
   await eventually(this, () => input.isChecked(), (on) => on === wantOn, () => ({
     message: `The ${kind} "${label}" did not turn ${wantOn ? 'on' : 'off'} when its label was clicked.`,
     hint: 'A box or a toggle that is turned off (disabled) does not change.',
-  }), 5000);
+  }), lookup(this));
 });
 
 /**
